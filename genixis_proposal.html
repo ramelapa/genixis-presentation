@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genixis Pharma - Business Proposal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background: #1a1a1a;
+            overflow: hidden;
+        }
+
+        .presentation-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            padding: 60px 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: white;
+            opacity: 0;
+            transform: translateY(100px);
+            transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            z-index: 1;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateY(0);
+            z-index: 10;
+        }
+
+        .slide.prev {
+            transform: translateY(-100px);
+        }
+
+        /* Navigation */
+        .nav-controls {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(71, 172, 254, 0.9);
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-btn:hover {
+            background: #4facfe;
+            transform: scale(1.1);
+        }
+
+        .nav-btn:disabled {
+            background: rgba(128, 128, 128, 0.5);
+            cursor: not-allowed;
+            transform: scale(1);
+        }
+
+        .slide-indicator {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            transition: width 0.6s ease;
+            z-index: 1000;
+        }
+
+        /* Keyboard hint */
+        .keyboard-hint {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            z-index: 1000;
+            opacity: 0.7;
+        }
+
+        /* Title Slide */
+        .title-slide {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .title-slide h1 {
+            font-size: 4rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .title-slide h2 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .title-slide .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        /* Section Headers */
+        .section-header {
+            font-size: 2.5rem;
+            color: #2c3e50;
+            margin-bottom: 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .section-header::after {
+            content: '';
+            display: block;
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            margin: 1rem auto;
+        }
+
+        /* Business Model Section */
+        .business-model {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+
+        .model-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+            transform: translateY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .model-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .model-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .model-card .number {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+
+        /* Process Flow */
+        .process-flow {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            align-items: center;
+            margin: 3rem 0;
+        }
+
+        .process-step {
+            background: white;
+            border: 3px solid #4facfe;
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin: 1rem;
+            text-align: center;
+            max-width: 200px;
+            position: relative;
+        }
+
+        .process-step::after {
+            content: '→';
+            position: absolute;
+            right: -30px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2rem;
+            color: #4facfe;
+        }
+
+        .process-step:last-child::after {
+            display: none;
+        }
+
+        .process-step h4 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Product Portfolio */
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .portfolio-item {
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .portfolio-item.generic {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+        }
+
+        .portfolio-item.niche {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+
+        .portfolio-item.otc {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+
+        .portfolio-item h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        /* Team Section */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .team-member {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .team-member h4 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .team-member .role {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+
+        .team-member .experience {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            margin: 3rem 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, #4facfe, #00f2fe);
+            transform: translateX(-50%);
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            margin: 2rem 0;
+            position: relative;
+        }
+
+        .timeline-item:nth-child(odd) {
+            flex-direction: row;
+        }
+
+        .timeline-item:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+        .timeline-content {
+            background: white;
+            border: 3px solid #4facfe;
+            border-radius: 15px;
+            padding: 1.5rem;
+            width: 45%;
+            margin: 0 2rem;
+        }
+
+        .timeline-year {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #4facfe;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        /* Financial Section */
+        .financial-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .financial-card {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .financial-card h3 {
+            margin-bottom: 1rem;
+        }
+
+        .financial-card .amount {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #27ae60;
+        }
+
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .data-table th {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+        }
+
+        .data-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .slide {
+                padding: 30px 20px;
+            }
+            
+            .business-model,
+            .portfolio-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .timeline::before {
+                left: 20px;
+            }
+            
+            .timeline-item {
+                flex-direction: column !important;
+                align-items: flex-start;
+                margin-left: 40px;
+            }
+            
+            .timeline-content {
+                width: 100%;
+                margin: 0;
+            }
+
+            .nav-controls {
+                bottom: 20px;
+                right: 20px;
+            }
+
+            .keyboard-hint {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <div class="progress-bar" id="progressBar"></div>
+        <div class="keyboard-hint">Use ↑↓ arrow keys or buttons to navigate</div>
+        
+        <!-- Slide 1: Title -->
+        <div class="slide active title-slide">
+            <h1>GENIXIS</h1>
+            <h2>PHARMA PROPOSAL</h2>
+            <div class="subtitle">Innovation to Public Health</div>
+        </div>
+
+        <!-- Slide 2: Executive Summary -->
+        <div class="slide">
+            <h2 class="section-header">Executive Summary</h2>
+            <div style="font-size: 1.1rem; line-height: 1.8; text-align: center; margin-top: 2rem;">
+                <p style="margin-bottom: 2rem;">Genixis Pharma represents a strategic opportunity to enter the high-growth generic pharmaceutical market through three distinct business models.</p>
+                <div class="business-model">
+                    <div class="model-card">
+                        <div class="number">01</div>
+                        <h3>New Company</h3>
+                        <p>Ground-up development with full manufacturing capabilities</p>
+                    </div>
+                    <div class="model-card">
+                        <div class="number">02</div>
+                        <h3>Acquisition</h3>
+                        <p>Strategic acquisition of existing FDA-approved facilities</p>
+                    </div>
+                    <div class="model-card">
+                        <div class="number">03</div>
+                        <h3>Alternate Start</h3>
+                        <p>Focused approach on drug product recalls and distribution</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Innovation Process -->
+        <div class="slide">
+            <h2 class="section-header">Innovation to Public Health</h2>
+            <div class="process-flow">
+                <div class="process-step">
+                    <h4>Product Selection</h4>
+                    <p>Generics, Niche Products & OTC drugs</p>
+                </div>
+                <div class="process-step">
+                    <h4>R&D Development</h4>
+                    <p>Oral solids formulation startup</p>
+                </div>
+                <div class="process-step">
+                    <h4>Product Development</h4>
+                    <p>Prototype design & scale-up batches</p>
+                </div>
+                <div class="process-step">
+                    <h4>Pilot Bio Studies</h4>
+                    <p>Manufacturing & CRO partnerships</p>
+                </div>
+                <div class="process-step">
+                    <h4>US Commercialization</h4>
+                    <p>ANDA submission & market entry</p>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 3rem; font-size: 1.1rem; color: #555;">
+                Our comprehensive approach ensures quality products reach the market efficiently while maintaining regulatory compliance and patient safety.
+            </div>
+        </div>
+
+        <!-- Slide 4: Product Portfolio -->
+        <div class="slide">
+            <h2 class="section-header">Product Portfolio Strategy</h2>
+            <div class="portfolio-grid">
+                <div class="portfolio-item generic">
+                    <h3>GENERIC DRUGS</h3>
+                    <p><strong>Moderate margins</strong></p>
+                    <p>Highly competitive market with established demand</p>
+                </div>
+                <div class="portfolio-item niche">
+                    <h3>NICHE MOLECULES</h3>
+                    <p><strong>High margins</strong></p>
+                    <p>Difficult to crack formulation - our competitive advantage</p>
+                </div>
+                <div class="portfolio-item otc">
+                    <h3>OTC DRUGS</h3>
+                    <p><strong>Low margins</strong></p>
+                    <p>Easy to develop, ideal for instant revenue generation</p>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 3rem; font-size: 1.1rem; color: #555;">
+                Our diversified portfolio balances risk and reward, ensuring sustainable growth across multiple market segments.
+            </div>
+        </div>
+
+        <!-- Slide 5: Core Team -->
+        <div class="slide">
+            <h2 class="section-header">Our Expert Team</h2>
+            <div class="team-grid">
+                <div class="team-member">
+                    <h4>Dr. Venkat Dandu, PhD</h4>
+                    <div class="role">Chief Scientific Officer - R&D, Innovation & Product Development</div>
+                    <div class="experience">18+ years pharmaceutical research experience</div>
+                </div>
+                <div class="team-member">
+                    <h4>Kiran</h4>
+                    <div class="role">VP of Quality & Regulatory Affairs</div>
+                    <div class="experience">25+ years regulatory compliance & pharmacovigilance</div>
+                </div>
+                <div class="team-member">
+                    <h4>Director of Manufacturing</h4>
+                    <div class="role">Production Excellence & Operations Management</div>
+                    <div class="experience">15+ years pharmaceutical manufacturing</div>
+                </div>
+                <div class="team-member">
+                    <h4>Chief Financial Officer</h4>
+                    <div class="role">Financial Strategy & Corporate Development</div>
+                    <div class="experience">25+ years pharmaceutical finance experience</div>
+                </div>
+                <div class="team-member">
+                    <h4>Director of Technology Strategy</h4>
+                    <div class="role">Enterprise Technology & Digital Innovation</div>
+                    <div class="experience">20+ years enterprise technology leadership</div>
+                </div>
+                <div class="team-member">
+                    <h4>Director of Quality Control</h4>
+                    <div class="role">Analytical Sciences & Instrument Qualifications</div>
+                    <div class="experience">20+ years pharmaceutical quality systems</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Why Choose Us -->
+        <div class="slide">
+            <h2 class="section-header">Why Choose Genixis?</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center;">
+                <div>
+                    <h3 style="color: #4facfe; margin-bottom: 2rem;">Our Competitive Advantages</h3>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="margin: 1rem 0; padding: 1rem; background: #f8f9fa; border-left: 4px solid #4facfe; border-radius: 5px;">
+                            <strong>Expert Team:</strong> Vast knowledge and experience across all domains
+                        </li>
+                        <li style="margin: 1rem 0; padding: 1rem; background: #f8f9fa; border-left: 4px solid #4facfe; border-radius: 5px;">
+                            <strong>Product-Driven Approach:</strong> Focus on viable, market-ready solutions
+                        </li>
+                        <li style="margin: 1rem 0; padding: 1rem; background: #f8f9fa; border-left: 4px solid #4facfe; border-radius: 5px;">
+                            <strong>Biostudies Assurance:</strong> Comprehensive testing for product viability
+                        </li>
+                        <li style="margin: 1rem 0; padding: 1rem; background: #f8f9fa; border-left: 4px solid #4facfe; border-radius: 5px;">
+                            <strong>US Manufacturing:</strong> Complete commercialization capabilities
+                        </li>
+                        <li style="margin: 1rem 0; padding: 1rem; background: #f8f9fa; border-left: 4px solid #4facfe; border-radius: 5px;">
+                            <strong>Technical Excellence:</strong> Advanced developmental competency
+                        </li>
+                        <li style="margin: 1rem 0; padding: 1rem; background: #f8f9fa; border-left: 4px solid #4facfe; border-radius: 5px;">
+                            <strong>Market Network:</strong> Established industry relationships
+                        </li>
+                    </ul>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🎯</div>
+                    <h3 style="color: #2c3e50;">Our Mission</h3>
+                    <p style="font-size: 1.1rem; color: #666; margin-top: 1rem;">
+                        To bridge the gap between innovation and public health by delivering high-quality, accessible pharmaceutical products to global markets.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Timeline -->
+        <div class="slide">
+            <h2 class="section-header">Strategic Roadmap</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-year">2025</div>
+                    <div class="timeline-content">
+                        <h4>New Startup Launch</h4>
+                        <p>Company formation and initial setup</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year">2025-2026</div>
+                    <div class="timeline-content">
+                        <h4>Product Development & Facility Readiness</h4>
+                        <p>R&D setup, formulation development, and facility preparation</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year">2026</div>
+                    <div class="timeline-content">
+                        <h4>Regulatory Preparation</h4>
+                        <p>Dossier preparation and pilot bio studies</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year">2027</div>
+                    <div class="timeline-content">
+                        <h4>Market Entry</h4>
+                        <p>ANDA approvals and US commercialization</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year">2028</div>
+                    <div class="timeline-content">
+                        <h4>Global Expansion</h4>
+                        <p>International recognition and brand development</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Infrastructure -->
+        <div class="slide">
+            <h2 class="section-header">Infrastructure Requirements</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;">
+                <div>
+                    <h3 style="color: #4facfe; margin-bottom: 2rem;">Facility Breakdown (50,000 SQFT)</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Facility Area</th>
+                                <th>Square Feet</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Office Area</td><td>5,000</td></tr>
+                            <tr><td>Formulation Lab</td><td>5,000</td></tr>
+                            <tr><td>AR&D Lab</td><td>5,000</td></tr>
+                            <tr><td>Warehouse</td><td>10,000</td></tr>
+                            <tr><td>Pilot Scale Manufacturing</td><td>10,000</td></tr>
+                            <tr><td>Commercial Manufacturing</td><td>15,000</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div>
+                    <h3 style="color: #4facfe; margin-bottom: 2rem;">Staffing Plan (50 Employees)</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Department</th>
+                                <th>Employees</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>AR&D</td><td>15</td></tr>
+                            <tr><td>Manufacturing</td><td>12</td></tr>
+                            <tr><td>Product Development</td><td>6</td></tr>
+                            <tr><td>Quality & Regulatory</td><td>4</td></tr>
+                            <tr><td>Office Staff</td><td>4</td></tr>
+                            <tr><td>Warehouse</td><td>4</td></tr>
+                            <tr><td>IT & Finance</td><td>3</td></tr>
+                            <tr><td>HR</td><td>2</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Investment Strategy -->
+        <div class="slide">
+            <h2 class="section-header">Investment Strategy</h2>
+            <div class="financial-grid">
+                <div class="financial-card">
+                    <h3>Initial Capital Requirement</h3>
+                    <div class="amount">$25-30M</div>
+                    <p>First 3 years operational funding</p>
+                </div>
+                <div class="financial-card">
+                    <h3>Revenue Generation</h3>
+                    <div class="amount">Year 3</div>
+                    <p>Projected revenue start from commercial operations</p>
+                </div>
+                <div class="financial-card">
+                    <h3>Growth Funding</h3>
+                    <div class="amount">Progressive</div>
+                    <p>Bank loans and private equity as needed</p>
+                </div>
+            </div>
+            <div style="margin-top: 3rem;">
+                <h3 style="color: #4facfe; margin-bottom: 2rem; text-align: center;">Funding Timeline</h3>
+                <div style="display: flex; justify-content: space-around; align-items: center;">
+                    <div style="text-align: center; padding: 1.5rem; background: #f8f9fa; border-radius: 10px; min-width: 200px;">
+                        <h4 style="color: #e74c3c;">Phase 1</h4>
+                        <p><strong>Promoter's Contribution</strong></p>
+                        <p>Initial $25-30M for startup and development</p>
+                    </div>
+                    <div style="font-size: 2rem; color: #4facfe;">→</div>
+                    <div style="text-align: center; padding: 1.5rem; background: #f8f9fa; border-radius: 10px; min-width: 200px;">
+                        <h4 style="color: #f39c12;">Phase 2</h4>
+                        <p><strong>Bank Loans</strong></p>
+                        <p>Additional capital from Year 3 onwards</p>
+                    </div>
+                    <div style="font-size: 2rem; color: #4facfe;">→</div>
+                    <div style="text-align: center; padding: 1.5rem; background: #f8f9fa; border-radius: 10px; min-width: 200px;">
+                        <h4 style="color: #27ae60;">Phase 3</h4>
+                        <p><strong>Private Equity</strong></p>
+                        <p>Growth capital based on project progression</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Market Opportunity -->
+        <div class="slide">
+            <h2 class="section-header">Market Opportunity</h2>
+            <div style="text-align: center; margin-bottom: 3rem;">
+                <h3 style="color: #4facfe;">Global Market Analysis (2020 Data)</h3>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem;">
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 2rem; border-radius: 15px; text-align: center;">
+                    <h4>Worldwide Market</h4>
+                    <div style="font-size: 2rem; margin: 1rem 0;">$2,045.7M</div>
+                    <p>105,116 kg consumption</p>
+                </div>
+                <div style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; padding: 2rem; border-radius: 15px; text-align: center;">
+                    <h4>US Market</h4>
+                    <div style="font-size: 2rem; margin: 1rem 0;">$1,171M</div>
+                    <p>17,230 kg consumption</p>
+                    <small>57% of global market value</small>
+                </div>
+                <div style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white; padding: 2rem; border-radius: 15px; text-align: center;">
+                    <h4>ROW & LATAM</h4>
+                    <div style="font-size: 2rem; margin: 1rem 0;">$860.2M</div>
+                    <p>86,390.4 kg consumption</p>
+                    <small>Emerging markets opportunity</small>
+                </div>
+            </div>
+            <div style="margin-top: 3rem; text-align: center; font-size: 1.1rem; color: #555;">
+                <p>The US market represents the highest value opportunity with strong pricing power and regulatory barriers to entry that favor established players.</p>
+            </div>
+        </div>
+
+        <!-- Slide 11: Acquisition Options -->
+        <div class="slide">
+            <h2 class="section-header">Strategic Options</h2>
+            <div style="margin-bottom: 3rem;">
+                <h3 style="color: #4facfe; margin-bottom: 2rem;">Acquisition Targets</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Details</th>
+                            <th>Company 1</th>
+                            <th>Company 2</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>FDA Approved GMP Facility</strong></td>
+                            <td>✅ Yes</td>
+                            <td>✅ Yes</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Products in US Market</strong></td>
+                            <td>20 products</td>
+                            <td>5 products</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Annual Revenue</strong></td>
+                            <td>$60-65 Million</td>
+                            <td>~$20 Million</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Acquisition Cost</strong></td>
+                            <td>~$70 Million</td>
+                            <td>~$25 Million</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Revenue Multiple</strong></td>
+                            <td>1.1x</td>
+                            <td>1.25x</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div style="background: #f8f9fa; padding: 2rem; border-radius: 10px; border-left: 4px solid #4facfe;">
+                <h4 style="color: #2c3e50; margin-bottom: 1rem;">Alternative Approach: Drug Product Recalls</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                    <div>
+                        <p><strong>Business Model:</strong> Focus on drug product recalls and distribution</p>
+                        <p><strong>Requirements:</strong> 10K Sq. Ft. Warehouse with all FDA requirements</p>
+                    </div>
+                    <div>
+                        <p><strong>Investment:</strong> ~$5-6 Million</p>
+                        <p><strong>Advantage:</strong> Lower capital requirements, faster market entry</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Thank You -->
+        <div class="slide">
+            <div style="text-align: center; height: 100%; display: flex; flex-direction: column; justify-content: center; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; margin: -60px -80px;">
+                <h1 style="font-size: 4rem; margin-bottom: 2rem;">THANK YOU</h1>
+                <div style="font-size: 1.5rem; opacity: 0.9;">
+                    <p>Ready to transform pharmaceutical innovation</p>
+                    <p style="margin-top: 1rem; font-size: 1.2rem;">Contact us to discuss partnership opportunities</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Controls -->
+        <div class="nav-controls">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">↑</button>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">↓</button>
+        </div>
+
+        <!-- Slide Indicator -->
+        <div class="slide-indicator" id="slideIndicator">
+            <span id="currentSlide">1</span> / <span id="totalSlides">12</span>
+        </div>
+    </div>
+
+    <script>
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const progressBar = document.getElementById('progressBar');
+        const currentSlideSpan = document.getElementById('currentSlide');
+        const totalSlidesSpan = document.getElementById('totalSlides');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        // Initialize
+        totalSlidesSpan.textContent = totalSlides;
+        updateSlideDisplay();
+
+        function updateSlideDisplay() {
+            // Hide all slides
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev');
+                if (index < currentSlideIndex) {
+                    slide.classList.add('prev');
+                } else if (index === currentSlideIndex) {
+                    slide.classList.add('active');
+                }
+            });
+
+            // Update progress bar
+            const progress = ((currentSlideIndex + 1) / totalSlides) * 100;
+            progressBar.style.width = progress + '%';
+
+            // Update slide indicator
+            currentSlideSpan.textContent = currentSlideIndex + 1;
+
+            // Update navigation buttons
+            prevBtn.disabled = currentSlideIndex === 0;
+            nextBtn.disabled = currentSlideIndex === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            const newIndex = currentSlideIndex + direction;
+            
+            if (newIndex >= 0 && newIndex < totalSlides) {
+                currentSlideIndex = newIndex;
+                updateSlideDisplay();
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            switch(event.key) {
+                case 'ArrowUp':
+                case 'ArrowLeft':
+                    event.preventDefault();
+                    changeSlide(-1);
+                    break;
+                case 'ArrowDown':
+                case 'ArrowRight':
+                case ' ': // Spacebar
+                    event.preventDefault();
+                    changeSlide(1);
+                    break;
+                case 'Home':
+                    event.preventDefault();
+                    currentSlideIndex = 0;
+                    updateSlideDisplay();
+                    break;
+                case 'End':
+                    event.preventDefault();
+                    currentSlideIndex = totalSlides - 1;
+                    updateSlideDisplay();
+                    break;
+            }
+        });
+
+        // Touch/swipe support for mobile
+        let touchStartY = 0;
+        let touchEndY = 0;
+
+        document.addEventListener('touchstart', function(event) {
+            touchStartY = event.changedTouches[0].screenY;
+        });
+
+        document.addEventListener('touchend', function(event) {
+            touchEndY = event.changedTouches[0].screenY;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartY - touchEndY;
+
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    // Swipe up - next slide
+                    changeSlide(1);
+                } else {
+                    // Swipe down - previous slide
+                    changeSlide(-1);
+                }
+            }
+        }
+
+        // Prevent scrolling on the body
+        document.body.style.overflow = 'hidden';
+    </script>
+</body>
+</html>
